@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>家庭相册 · Family Album</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500&display=swap');
+
+    :root {
+      --blue-deep: #0a1628;
+      --blue-primary: #1a3a5c;
+      --blue-accent: #2d5a87;
+      --blue-light: #4a7eb8;
+      --blue-soft: #8fb4d8;
+      --blue-glass: rgba(45, 90, 135, 0.15);
+      --gold-primary: #c9a962;
+      --gold-light: #e8d4a8;
+      --gold-bright: #f0e5c8;
+      --gold-shimmer: linear-gradient(135deg, #c9a962 0%, #e8d4a8 50%, #c9a962 100%);
+      --bg-dark: #0a1628;
+      --bg-card: rgba(26, 58, 92, 0.4);
+      --text-primary: #f0e5c8;
+      --text-secondary: rgba(240, 229, 200, 0.7);
+      --text-muted: rgba(240, 229, 200, 0.5);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated Background */
+    .bg-gradient {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(45, 90, 135, 0.4) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(201, 169, 98, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(26, 58, 92, 0.6) 0%, transparent 70%);
+      animation: gradientShift 20s ease-in-out infinite;
+      z-index: -1;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% {
+        background-position: 0% 0%, 100% 100%, 50% 50%;
+      }
+      50% {
+        background-position: 100% 100%, 0% 0%, 50% 50%;
+      }
+    }
+
+    /* Floating Particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--gold-light);
+      border-radius: 50%;
+      opacity: 0.4;
+      animation: float 15s infinite ease-in-out;
+    }
+
+    .particle:nth-child(2) { left: 20%; animation-delay: -2s; animation-duration: 18s; }
+    .particle:nth-child(3) { left: 40%; animation-delay: -4s; animation-duration: 12s; }
+    .particle:nth-child(4) { left: 60%; animation-delay: -6s; animation-duration: 20s; }
+    .particle:nth-child(5) { left: 80%; animation-delay: -8s; animation-duration: 14s; }
+    .particle:nth-child(6) { left: 10%; animation-delay: -10s; animation-duration: 16s; }
+    .particle:nth-child(7) { left: 70%; animation-delay: -12s; animation-duration: 22s; }
+    .particle:nth-child(8) { left: 90%; animation-delay: -14s; animation-duration: 17s; }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(100vh) scale(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.6;
+        transform: translateY(90vh) scale(1);
+      }
+      90% {
+        opacity: 0.4;
+        transform: translateY(10vh) scale(0.8);
+      }
+      100% {
+        transform: translateY(-10vh) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 24px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      background: linear-gradient(to bottom, rgba(10, 22, 40, 0.8), transparent);
+      backdrop-filter: blur(20px);
+    }
+
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      color: var(--gold-primary);
+      text-transform: uppercase;
+    }
+
+    .header-nav {
+      display: flex;
+      gap: 32px;
+    }
+
+    .header-nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .header-nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--gold-primary);
+      transition: width 0.3s ease;
+    }
+
+    .header-nav a:hover {
+      color: var(--gold-light);
+    }
+
+    .header-nav a:hover::after {
+      width: 100%;
+    }
+
+    /* Music Player */
+    .music-player {
+      position: fixed;
+      top: 24px;
+      right: 48px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 20px 10px 12px;
+      background: rgba(26, 58, 92, 0.5);
+      backdrop-filter: blur(30px);
+      border: 1px solid rgba(201, 169, 98, 0.2);
+      border-radius: 50px;
+      transition: all 0.4s ease;
+    }
+
+    .music-player:hover {
+      border-color: rgba(201, 169, 98, 0.5);
+      box-shadow: 0 8px 32px rgba(201, 169, 98, 0.15);
+    }
+
+    .music-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--gold-shimmer);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(201, 169, 98, 0.3);
+    }
+
+    .music-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    .music-toggle svg {
+      width: 16px;
+      height: 16px;
+      fill: var(--blue-deep);
+    }
+
+    .music-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .music-title {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--gold-light);
+      letter-spacing: 0.08em;
+    }
+
+    .music-status {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .music-wave {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 16px;
+    }
+
+    .music-wave span {
+      width: 2px;
+      height: 100%;
+      background: linear-gradient(to top, var(--blue-light), var(--gold-primary));
+      border-radius: 2px;
+      animation: wave 1.2s ease-in-out infinite;
+    }
+
+    .music-wave span:nth-child(2) { animation-delay: 0.15s; }
+    .music-wave span:nth-child(3) { animation-delay: 0.3s; }
+    .music-wave span:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes wave {
+      0%, 100% { height: 30%; }
+      50% { height: 100%; }
+    }
+
+    .music-wave.paused span {
+      animation-play-state: paused;
+      height: 30%;
+    }
+
+    /* Drop Zone */
+    .drop-zone {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 22, 40, 0.95);
+      backdrop-filter: blur(30px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      border: 2px dashed var(--gold-primary);
+    }
+
+    .drop-zone.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .drop-zone-content {
+      text-align: center;
+    }
+
+    .drop-zone-content svg {
+      width: 80px;
+      height: 80px;
+      fill: var(--gold-primary);
+      margin-bottom: 24px;
+    }
+
+    .drop-zone-content h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      letter-spacing: 0.1em;
+    }
+
+    .drop-zone-content p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 120px 80px;
+    }
+
+    .hero-content {
+      max-width: 800px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      background: rgba(201, 169, 98, 0.1);
+      border: 1px solid rgba(201, 169, 98, 0.3);
+      border-radius: 50px;
+      margin-bottom: 32px;
+    }
+
+    .hero-badge span {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      color: var(--gold-primary);
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.5rem, 8vw, 7rem);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-primary) 50%, var(--gold-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      max-width: 500px;
+      margin-bottom: 48px;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 40px;
+      background: transparent;
+      border: 1px solid var(--gold-primary);
+      border-radius: 50px;
+      color: var(--gold-light);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.4s ease;
+    }
+
+    .hero-cta:hover {
+      background: var(--gold-primary);
+      color: var(--blue-deep);
+    }
+
+    .hero-cta svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      transition: transform 0.3s ease;
+    }
+
+    .hero-cta:hover svg {
+      transform: translateX(4px);
+    }
+
+    /* Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 280px);
+      gap: 20px;
+      padding: 0 80px 100px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .bento-item {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid rgba(201, 169, 98, 0.1);
+      cursor: pointer;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .bento-item:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: rgba(201, 169, 98, 0.3);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .bento-item.large {
+      grid-column: span 2;
+    }
+
+    .bento-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .bento-item:hover img {
+      transform: scale(1.08);
+    }
+
+    .bento-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(10, 22, 40, 0.8) 0%,
+        transparent 50%
+      );
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .bento-item:hover .bento-overlay {
+      opacity: 1;
+    }
+
+    .bento-info {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      right: 24px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.4s ease;
+    }
+
+    .bento-item:hover .bento-info {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .bento-info h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+
+    .bento-info p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Carousel Section */
+    .carousel-section {
+      padding: 100px 80px;
+      position: relative;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      margin-bottom: 48px;
+    }
+
+    .section-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: var(--gold-light);
+    }
+
+    .section-header p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 400px;
+      text-align: right;
+    }
+
+    .carousel-wrapper {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 24px;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .carousel-card {
+      flex: 0 0 350px;
+      aspect-ratio: 4/5;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid rgba(201, 169, 98, 0.1);
+      transition: all 0.4s ease;
+    }
+
+    .carousel-card:hover {
+      border-color: rgba(201, 169, 98, 0.4);
+      transform: scale(1.02);
+    }
+
+    .carousel-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .carousel-nav {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 40px;
+    }
+
+    .carousel-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(26, 58, 92, 0.5);
+      border: 1px solid rgba(201, 169, 98, 0.2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .carousel-btn:hover {
+      background: var(--gold-primary);
+      border-color: var(--gold-primary);
+    }
+
+    .carousel-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--gold-light);
+      transition: fill 0.3s ease;
+    }
+
+    .carousel-btn:hover svg {
+      fill: var(--blue-deep);
+    }
+
+    /* Upload Section */
+    .upload-section {
+      padding: 100px 80px;
+      text-align: center;
+    }
+
+    .upload-zone {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 80px 60px;
+      border: 2px dashed rgba(201, 169, 98, 0.3);
+      border-radius: 32px;
+      background: rgba(201, 169, 98, 0.05);
+      cursor: pointer;
+      transition: all 0.4s ease;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: var(--gold-primary);
+      background: rgba(201, 169, 98, 0.1);
+      transform: scale(1.02);
+    }
+
+    .upload-zone svg {
+      width: 64px;
+      height: 64px;
+      fill: var(--gold-primary);
+      margin-bottom: 24px;
+    }
+
+    .upload-zone h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+    }
+
+    .upload-zone p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    #file-input {
+      display: none;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 22, 40, 0.98);
+      backdrop-filter: blur(40px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .lightbox.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .lightbox img {
+      max-width: 85%;
+      max-height: 85%;
+      border-radius: 16px;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 40px;
+      right: 40px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(201, 169, 98, 0.1);
+      border: 1px solid rgba(201, 169, 98, 0.3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .lightbox-close:hover {
+      background: var(--gold-primary);
+    }
+
+    .lightbox-close svg {
+      width: 24px;
+      height: 24px;
+      fill: var(--gold-light);
+    }
+
+    .lightbox-close:hover svg {
+      fill: var(--blue-deep);
+    }
+
+    /* Footer */
+    footer {
+      padding: 60px 80px;
+      border-top: 1px solid rgba(201, 169, 98, 0.1);
+    }
+
+    .footer-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      color: var(--gold-primary);
+    }
+
+    .footer-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: auto;
+        padding: 0 40px 80px;
+      }
+
+      .bento-item.large {
+        grid-column: span 1;
+      }
+
+      .hero, .carousel-section, .upload-section {
+        padding-left: 40px;
+        padding-right: 40px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 20px 24px;
+      }
+
+      .music-player {
+        right: 24px;
+        padding: 8px 16px 8px 10px;
+      }
+
+      .hero {
+        padding: 100px 24px 60px;
+      }
+
+      .hero-title {
+        font-size: 2.5rem;
+      }
+
+      .bento-grid {
+        grid-template-columns: 1fr;
+        padding: 0 24px 60px;
+      }
+
+      .carousel-section, .upload-section {
+        padding: 60px 24px;
+      }
+
+      .carousel-card {
+        flex: 0 0 280px;
+      }
+
+      footer {
+        padding: 40px 24px;
+      }
+
+      .footer-content {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in {
+      animation: fadeInUp 1s ease forwards;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background -->
+  <div class="bg-gradient"></div>
+  <div class="particles">
+    <div class="particle" style="left: 5%"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">Family Album</div>
+    <nav class="header-nav">
+      <a href="#gallery">记忆</a>
+      <a href="#moments">时光</a>
+      <a href="#upload">上传</a>
+    </nav>
+  </header>
+
+  <!-- Music Player -->
+  <div class="music-player" id="music-player">
+    <button class="music-toggle" id="music-toggle" title="播放/暂停">
+      <svg viewBox="0 0 24 24" id="play-icon">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+    </button>
+    <div class="music-info">
+      <span class="music-title">背景音乐</span>
+      <span class="music-status" id="music-status">点击播放</span>
+    </div>
+    <div class="music-wave" id="music-wave">
+      <span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <!-- Drop Zone -->
+  <div class="drop-zone" id="drop-zone">
+    <div class="drop-zone-content">
+      <svg viewBox="0 0 24 24">
+        <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+      </svg>
+      <h2>释放以添加照片</h2>
+      <p>拖放文件夹或照片到此处</p>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span>2026 家庭记忆</span>
+      </div>
+      <h1 class="hero-title">记录每一个<br>珍贵瞬间</h1>
+      <p class="hero-subtitle">用镜头捕捉生活的美好，让回忆永不褪色。这是一份属于家人的温暖档案。</p>
+      <button class="hero-cta" onclick="document.getElementById('gallery').scrollIntoView({behavior: 'smooth'})">
+        <span>探索相册</span>
+        <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Bento Gallery -->
+  <section class="bento-grid" id="gallery"></section>
+
+  <!-- Carousel Moments -->
+  <section class="carousel-section" id="moments">
+    <div class="section-header">
+      <div>
+        <h2>时光印记</h2>
+        <p style="margin-top: 8px;">每一张照片，都是一段故事</p>
+      </div>
+    </div>
+    <div class="carousel-wrapper">
+      <div class="carousel-track" id="carousel-track"></div>
+    </div>
+    <div class="carousel-nav">
+      <button class="carousel-btn" id="carousel-prev">
+        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+      </button>
+      <button class="carousel-btn" id="carousel-next">
+        <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Upload Section -->
+  <section class="upload-section" id="upload">
+    <div class="upload-zone" id="upload-zone">
+      <svg viewBox="0 0 24 24">
+        <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+      </svg>
+      <h3>添加照片</h3>
+      <p>拖放或点击上传 · 支持文件夹</p>
+      <input type="file" id="file-input" multiple accept="image/*">
+    </div>
+  </section>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightbox-close">
+      <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+    <img src="" alt="" id="lightbox-img">
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-logo">FAMILY ALBUM</div>
+      <p class="footer-text">© 2026 家庭相册 · 用爱记录每一刻</p>
+    </div>
+  </footer>
+
+  <!-- Audio -->
+  <audio id="bg-music" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // Photo configuration
+    const PHOTO_DIR = '/Users/vivian/Nutstore Files/.symlinks/坚果云/趁早0523/family-memory-site/photo';
+    const FALLBACK_PHOTOS = [
+      'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80',
+      'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1200&q=80',
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80',
+      'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1200&q=80',
+      'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&q=80',
+      'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=1200&q=80'
+    ];
+
+    let photos = [];
+    let carouselIndex = 0;
+    let isPlaying = false;
+
+    // DOM Elements
+    const bentoGrid = document.getElementById('gallery');
+    const carouselTrack = document.getElementById('carousel-track');
+    const musicToggle = document.getElementById('music-toggle');
+    const bgMusic = document.getElementById('bg-music');
+    const musicWave = document.getElementById('music-wave');
+    const musicStatus = document.getElementById('music-status');
+    const playIcon = document.getElementById('play-icon');
+    const dropZone = document.getElementById('drop-zone');
+    const uploadZone = document.getElementById('upload-zone');
+    const fileInput = document.getElementById('file-input');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    // Load photos
+    function loadLocalPhotos() {
+      const localPhotos = [
+        'FullSizeRender(1).jpg',
+        'FullSizeRender(2).jpg',
+        'FullSizeRender(5).jpg',
+        'FullSizeRender.jpg',
+        'IMG_5600.JPG',
+        'IMG_5800.JPG',
+        'IMG_6485.JPG',
+        'IMG_6824.JPG',
+        'IMG_7187(20180419-104540).jpg',
+        'IMG_7189(20180419-104547).jpg',
+        'IMG_7240.JPG'
+      ];
+
+      return localPhotos.map((name, i) => ({
+        src: `${PHOTO_DIR}/${name}`,
+        fallback: FALLBACK_PHOTOS[i % FALLBACK_PHOTOS.length],
+        date: extractDate(name),
+        title: `记忆 ${i + 1}`
+      }));
+    }
+
+    function extractDate(filename) {
+      const match = filename.match(/(\d{4})(\d{2})(\d{2})|(\d{4})/);
+      if (match) {
+        if (match[4]) return match[4];
+        return `${match[1]}-${match[2]}-${match[3]}`;
+      }
+      return '2026';
+    }
+
+    // Initialize Bento Grid
+    function initBentoGrid(photoList) {
+      bentoGrid.innerHTML = '';
+      photoList.slice(0, 6).forEach((photo, index) => {
+        const item = document.createElement('div');
+        item.className = `bento-item ${index === 0 ? 'large' : ''}`;
+        item.innerHTML = `
+          <img src="${photo.src}" alt="" onerror="this.src='${photo.fallback}'">
+          <div class="bento-overlay"></div>
+          <div class="bento-info">
+            <h3>${photo.title}</h3>
+            <p>${photo.date}</p>
+          </div>
+        `;
+        item.addEventListener('click', () => openLightbox(photo.src, photo.fallback));
+        bentoGrid.appendChild(item);
+      });
+    }
+
+    // Initialize Carousel
+    function initCarousel(photoList) {
+      carouselTrack.innerHTML = '';
+      photoList.forEach((photo, index) => {
+        const card = document.createElement('div');
+        card.className = 'carousel-card';
+        card.innerHTML = `<img src="${photo.src}" alt="" onerror="this.src='${photo.fallback}'">`;
+        card.addEventListener('click', () => openLightbox(photo.src, photo.fallback));
+        carouselTrack.appendChild(card);
+      });
+    }
+
+    function updateCarousel() {
+      const cardWidth = 374;
+      carouselTrack.style.transform = `translateX(-${carouselIndex * cardWidth}px)`;
+    }
+
+    document.getElementById('carousel-prev').addEventListener('click', () => {
+      const maxIndex = Math.max(0, photos.length - 3);
+      carouselIndex = Math.max(0, carouselIndex - 1);
+      updateCarousel();
+    });
+
+    document.getElementById('carousel-next').addEventListener('click', () => {
+      const maxIndex = Math.max(0, photos.length - 3);
+      carouselIndex = Math.min(maxIndex, carouselIndex + 1);
+      updateCarousel();
+    });
+
+    // Lightbox
+    function openLightbox(src, fallback) {
+      lightboxImg.src = src;
+      lightboxImg.onerror = () => { lightboxImg.src = fallback; };
+      lightbox.classList.add('active');
+    }
+
+    lightboxClose.addEventListener('click', () => {
+      lightbox.classList.remove('active');
+    });
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) lightbox.classList.remove('active');
+    });
+
+    // Music player
+    function toggleMusic() {
+      if (isPlaying) {
+        bgMusic.pause();
+        musicStatus.textContent = '已暂停';
+        musicWave.classList.add('paused');
+        playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      } else {
+        bgMusic.play().catch(() => {
+          musicStatus.textContent = '点击页面后播放';
+        });
+        musicStatus.textContent = '播放中';
+        musicWave.classList.remove('paused');
+        playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+      }
+      isPlaying = !isPlaying;
+    }
+
+    musicToggle.addEventListener('click', toggleMusic);
+
+    document.addEventListener('click', function firstClick() {
+      if (!isPlaying) {
+        toggleMusic();
+      }
+      document.removeEventListener('click', firstClick);
+    }, { once: true });
+
+    // Drop zone handlers
+    document.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('active');
+    });
+
+    document.addEventListener('dragleave', (e) => {
+      if (e.relatedTarget === null) {
+        dropZone.classList.remove('active');
+      }
+    });
+
+    document.addEventListener('dragover', (e) => {
+      e.preventDefault();
+    });
+
+    document.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('active');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    // Upload zone
+    uploadZone.addEventListener('click', () => fileInput.click());
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('dragover');
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+    });
+
+    function handleFiles(files) {
+      const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+      if (imageFiles.length === 0) return;
+
+      imageFiles.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          photos.unshift({
+            src: e.target.result,
+            fallback: e.target.result,
+            date: new Date().toLocaleDateString('zh-CN'),
+            title: '新照片'
+          });
+          updateDisplay();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateDisplay() {
+      initBentoGrid(photos);
+      initCarousel(photos);
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (lightbox.classList.contains('active')) {
+        if (e.key === 'Escape') lightbox.classList.remove('active');
+      } else {
+        if (e.key === 'ArrowLeft') {
+          carouselIndex = Math.max(0, carouselIndex - 1);
+          updateCarousel();
+        }
+        if (e.key === 'ArrowRight') {
+          const maxIndex = Math.max(0, photos.length - 3);
+          carouselIndex = Math.min(maxIndex, carouselIndex + 1);
+          updateCarousel();
+        }
+      }
+    });
+
+    // Initialize
+    function init() {
+      try {
+        photos = loadLocalPhotos();
+      } catch {
+        photos = FALLBACK_PHOTOS.map((src, i) => ({
+          src,
+          fallback: src,
+          date: '2026',
+          title: `记忆 ${i + 1}`
+        }));
+      }
+
+      if (photos.length === 0) {
+        photos = FALLBACK_PHOTOS.map((src, i) => ({
+          src,
+          fallback: src,
+          date: '2026',
+          title: `记忆 ${i + 1}`
+        }));
+      }
+
+      initBentoGrid(photos);
+      initCarousel(photos);
+    }
+
+    init();
+  </script>
+</body>
+</html>
